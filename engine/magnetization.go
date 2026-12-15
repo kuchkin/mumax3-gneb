@@ -57,6 +57,10 @@ func (m *magnetization) Set(c Config) {
 func (m *magnetization) LoadFile(fname string) {
 	m.SetArray(LoadFile(fname))
 }
+func (m *magnetization) LoadPath(fname1 string, noi int) {
+	m.SetArray(LoadPath(fname1,  noi))
+}
+
 func (m *magnetization) InterpolatePath(fname1, fname2 string, noi int) {
 	m.SetArray(InterpolatePath(fname1, fname2, noi))
 }

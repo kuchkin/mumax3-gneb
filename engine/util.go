@@ -112,6 +112,23 @@ func InterpolatePath(fname1, fname2 string, noi int) *data.Slice {
 	return s
 }
 
+
+func LoadPath(fname1 string, noi int) *data.Slice {
+	in1, err1 := httpfs.Open(fname1 + "image0.ovf")
+	util.FatalErr(err1)
+	// in2, err2 := httpfs.Open(fname2)
+	// util.FatalErr(err2)
+	var s *data.Slice
+	s, _, err1 = oommf.LoadPath(fname1, in1, noi)
+	// // if path.Ext(fname1) == ".dump" {
+	// // 	s, _, err = dump.Read(in1)
+	// // } else {
+	// // 	s, _, err = oommf.ReadPath(in1,in2,noi)
+	// // }
+	util.FatalErr(err1)
+	return s
+}
+
 // Download a quantity to host,
 // or just return its data when already on host.
 func Download(q Quantity) *data.Slice {

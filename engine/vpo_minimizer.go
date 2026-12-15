@@ -137,6 +137,7 @@ func (mini *VPOminimizer) Step() {
 		en := cuda.Buffer(1, size)
 		defer cuda.Recycle(en)
 
+
 		cuda.Zero(k0)
 		addUniaxialAnisotropyFrom(k0, M, Msat, sZero, Ku2, Ku3, AnisU)
 		cuda.Madd2(k0, k0, k, float32(-0.5), float32(1.0))
@@ -311,7 +312,7 @@ func (mini *VPOminimizer) Step() {
 		}
 	}
 
-	if torque < float32(MaxForce) {
+	if (torque < float32(MaxForce)) || (NSteps == MaxIter) {
 		print("Torque = ", torque, " Number of steps = ", NSteps, "\n")
 		//energies
 		E0 := Energy[0]
