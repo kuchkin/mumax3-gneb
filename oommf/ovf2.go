@@ -8,6 +8,8 @@ import (
 	"math"
 	"strings"
 	"unsafe"
+	"github.com/kuchkin/mumax3-gneb/httpfs"
+	"github.com/kuchkin/mumax3-gneb/util"
 )
 
 func WriteOVF2(out io.Writer, q *data.Slice, meta data.Meta, dataformat string) {
@@ -541,4 +543,88 @@ func readOVFGNEB4(in1, in2 io.Reader, array *data.Slice, noi, sl int) {
 		}
 	}
 
+}
+
+
+func readImagesGNEB4(fname1 string, in1 io.Reader, array *data.Slice, noi int) {
+	size := array.Size()
+	data := array.Tensors()
+	ncomp := array.NComp()
+
+	
+
+	for sl := 0; sl<noi; sl++{
+
+		fileName := fmt.Sprintf("%simage%d.ovf", fname1, sl)
+		inn, err1 := httpfs.Open(fileName)
+		util.FatalErr(err1)
+		
+		print("Reading .. ", fileName, "\n")
+		info := readHeader(inn)
+		format := strings.ToLower(info.Format)
+		if format == "binary 4"{
+
+		}
+		c := info.StepSize
+		if c == [3]float64{0, 0, 0} {
+			c = [3]float64{1, 1, 1} // default (presumably unitless) cell size
+		}
+
+		controlnumber := readFloat32(inn)
+		if controlnumber != OVF_CONTROL_NUMBER_4 {
+			panic("invalid OVF2 control number: " + fmt.Sprint(controlnumber))
+		}
+
+		for iz := 0; iz < size[Z]/noi; iz++ {
+			for iy := 0; iy < size[Y]; iy++ {
+				for ix := 0; ix < size[X]; ix++ {
+					for c := 0; c < ncomp; c++ {
+						data[c][iz+(size[Z]/noi)*sl][iy][ix] = readFloat32(inn)
+					}
+				}
+			}
+		}
+	}
+}
+
+
+func readImagesGNEB8(fname1 string, in1 io.Reader, array *data.Slice, noi int) {
+	size := array.Size()
+	data := array.Tensors()
+	ncomp := array.NComp()
+
+	
+
+	for sl := 0; sl<noi; sl++{
+
+		fileName := fmt.Sprintf("%simage%d.ovf", fname1, sl)
+		inn, err1 := httpfs.Open(fileName)
+		util.FatalErr(err1)
+		
+		print("Reading .. ", fileName, "\n")
+		info := readHeader(inn)
+		format := strings.ToLower(info.Format)
+		if format == "binary 8"{
+
+		}
+		c := info.StepSize
+		if c == [3]float64{0, 0, 0} {
+			c = [3]float64{1, 1, 1} // default (presumably unitless) cell size
+		}
+
+		controlnumber := readFloat64(inn)
+		if controlnumber != OVF_CONTROL_NUMBER_8 {
+			panic("invalid OVF2 control number: " + fmt.Sprint(controlnumber))
+		}
+
+		for iz := 0; iz < size[Z]/noi; iz++ {
+			for iy := 0; iy < size[Y]; iy++ {
+				for ix := 0; ix < size[X]; ix++ {
+					for c := 0; c < ncomp; c++ {
+						data[c][iz+(size[Z]/noi)*sl][iy][ix] = float32(readFloat64(inn))
+					}
+				}
+			}
+		}
+	}
 }

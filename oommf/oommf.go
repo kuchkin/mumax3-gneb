@@ -85,6 +85,47 @@ func ReadPath(in1, in2 io.Reader, noi int) (s *data.Slice, meta data.Meta, err e
 	return data_, data.Meta{Name: info.Title, Time: info.TotalTime, Unit: info.ValueUnit, CellSize: info.StepSize}, nil
 }
 
+
+//Load path from images
+func LoadPath(fname1 string, in1 io.Reader, noi int) (s *data.Slice, meta data.Meta, err error) {
+	info := readHeader(in1)
+
+	n := info.Size
+	n[Z] = n[Z] * noi
+	c := info.StepSize
+	if c == [3]float64{0, 0, 0} {
+		c = [3]float64{1, 1, 1} // default (presumably unitless) cell size
+	}
+	data_ := data.NewSlice(info.NComp, n)
+
+	// info = readHeader(in2)
+	format := strings.ToLower(info.Format)
+	// ovf := info.OVF
+
+	if format == "binary 4" {
+		readImagesGNEB4(fname1, in1, data_, noi)
+	} else if format == "binary 8" {
+		readImagesGNEB8(fname1, in1, data_, noi)
+	} else {
+		print("invalid OVF2 format:", format, "\n")
+	}
+
+	// format = strings.ToLower(info.Format)
+	// ovf = info.OVF
+	// if(format == "binary 4" && ovf == 1){
+	// 	readOVFGNEB4(in2, data_, noi,1)
+	// }else if(format == "binary 8" && ovf == 2){
+	// 	readOVFGNEB8(in2, data_, noi,1)
+	// }else{
+	// 	print("invalid OVF2 format\n")
+	// }
+
+	info.Size[Z] = info.Size[Z] * noi
+	info.StepSize[Z] = info.StepSize[Z] * float64(1.0*noi)
+
+	return data_, data.Meta{Name: info.Title, Time: info.TotalTime, Unit: info.ValueUnit, CellSize: info.StepSize}, nil
+}
+
 // 	//in := fullReader{bufio.NewReader(in_)}
 // 	info := readHeader(in)
 
